@@ -11,3 +11,4 @@ cvxpy
 matplotlib
 seaborn
 jupyter
+requests

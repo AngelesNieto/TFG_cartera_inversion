@@ -9,9 +9,11 @@ Genera en la carpeta data/:
     rendimientos.csv        rendimientos mensuales simples
     macro_mensual.csv       variables macro y tipo libre de riesgo (FRED)
 """
+from io import StringIO
 from pathlib import Path
 
 import pandas as pd
+import requests
 import yfinance as yf
 
 TICKERS = ["SPY", "EFA", "EEM", "IEF", "LQD", "VNQ", "GLD", "DBC"]
@@ -42,7 +44,10 @@ def descargar_precios() -> pd.DataFrame:
 
 def descargar_fred(serie: str) -> pd.Series:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}"
-    df = pd.read_csv(url, index_col=0, parse_dates=True, na_values=".")
+    # FRED rechaza la cabecera por defecto de pandas (403): se envia un User-Agent
+    resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+    resp.raise_for_status()
+    df = pd.read_csv(StringIO(resp.text), index_col=0, parse_dates=True, na_values=".")
     s = df.iloc[:, 0].astype(float)
     s = s[(s.index >= INICIO) & (s.index < FIN)]
     mensual = s.groupby(s.index.to_period("M")).mean()
