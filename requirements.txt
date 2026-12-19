@@ -1,0 +1,13 @@
+pandas
+numpy
+yfinance
+pandas-datareader
+scikit-learn
+xgboost
+statsmodels
+shap
+PyPortfolioOpt
+cvxpy
+matplotlib
+seaborn
+jupyter
